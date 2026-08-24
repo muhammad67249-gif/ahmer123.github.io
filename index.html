@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Ahmer — Computer Science</title>
+<meta name="description" content="Portfolio of Muhammad Ahmer, Computer Science student — automata theory, AI, and numerical computing projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#11181c;
+    --ink-2:#1a2328;
+    --paper:#ece7dc;
+    --paper-dim:#a9b0aa;
+    --signal:#5fd3a6;
+    --amber:#e8a33d;
+    --rule:#2c363b;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'Public Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--signal); outline-offset:3px;}
+
+  .wrap{max-width:1040px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(17,24,28,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--rule);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  .logo{font-family:var(--mono); font-size:14px; letter-spacing:0.02em;}
+  .logo span{color:var(--signal);}
+  .navlinks{display:flex; gap:28px; font-family:var(--mono); font-size:13px; list-style:none;}
+  .navlinks a{text-decoration:none; color:var(--paper-dim); transition:color .2s;}
+  .navlinks a:hover{color:var(--signal);}
+  @media (max-width:640px){ .navlinks{display:none;} }
+
+  /* ---------- TAPE STRIP (signature element) ---------- */
+  .tape{
+    display:flex;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+    overflow:hidden;
+    white-space:nowrap;
+    user-select:none;
+  }
+  .tape-track{
+    display:flex;
+    animation:scroll-tape 34s linear infinite;
+  }
+  .tape-cell{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--paper-dim);
+    padding:10px 22px;
+    border-right:1px solid var(--rule);
+    flex-shrink:0;
+  }
+  .tape-cell.head{color:var(--ink); background:var(--signal); font-weight:600;}
+  @keyframes scroll-tape{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tape-track{animation:none;}
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:96px 0 80px; position:relative;}
+  .eyebrow{
+    font-family:var(--mono); font-size:13px; color:var(--signal);
+    letter-spacing:0.08em; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:''; width:8px; height:8px; background:var(--signal); border-radius:50%;
+    animation:blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink{50%{opacity:.25;}}
+  h1{
+    font-family:var(--mono); font-weight:600;
+    font-size:clamp(38px, 6vw, 66px);
+    line-height:1.05; letter-spacing:-0.01em;
+    max-width:14ch;
+  }
+  .hero p.lede{
+    margin-top:26px; max-width:52ch;
+    font-size:18px; color:var(--paper-dim);
+  }
+  .hero p.lede strong{color:var(--paper); font-weight:600;}
+  .hero-meta{
+    margin-top:36px; display:flex; gap:28px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:12px; color:var(--paper-dim);
+  }
+  .hero-meta span{color:var(--paper);}
+  .cta-row{margin-top:40px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:12px 22px;
+    border-radius:2px; text-decoration:none; display:inline-block;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary{background:var(--signal); color:var(--ink); font-weight:600;}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--rule); color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--signal); color:var(--signal);}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:88px 0;}
+  .section-head{margin-bottom:48px;}
+  .section-label{
+    font-family:var(--mono); font-size:12px; color:var(--amber);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;
+  }
+  h2{font-family:var(--mono); font-size:clamp(24px,3.4vw,32px); font-weight:600;}
+  .rule{height:1px; background:var(--rule); border:none; margin:0;}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px;}
+  @media (max-width:760px){ .about-grid{grid-template-columns:1fr;} }
+  .about-grid p{color:var(--paper-dim); font-size:16px; max-width:60ch;}
+  .about-grid p + p{margin-top:16px;}
+  .fact-list{list-style:none; font-family:var(--mono); font-size:13px;}
+  .fact-list li{
+    display:flex; justify-content:space-between; gap:16px;
+    padding:12px 0; border-bottom:1px solid var(--rule);
+  }
+  .fact-list li span:first-child{color:var(--paper-dim);}
+
+  /* ---------- PROJECTS ---------- */
+  .project-grid{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--rule); border:1px solid var(--rule);}
+  @media (max-width:760px){ .project-grid{grid-template-columns:1fr;} }
+  .project-card{
+    background:var(--ink); padding:32px; position:relative;
+    transition:background .2s ease;
+  }
+  .project-card:hover{background:var(--ink-2);}
+  .state-tag{
+    font-family:var(--mono); font-size:12px; color:var(--signal);
+    border:1px solid var(--rule); display:inline-block;
+    padding:3px 9px; border-radius:2px; margin-bottom:16px;
+  }
+  .project-card h3{font-size:19px; font-weight:600; margin-bottom:10px;}
+  .project-card p{color:var(--paper-dim); font-size:14.5px; margin-bottom:16px;}
+  .tag-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{
+    font-family:var(--mono); font-size:11px; color:var(--paper-dim);
+    border:1px solid var(--rule); padding:3px 8px; border-radius:2px;
+  }
+
+  /* ---------- ALPHABET / SKILLS ---------- */
+  .alphabet{
+    font-family:var(--mono); font-size:15px; color:var(--paper-dim);
+    line-height:2.1; word-spacing:4px;
+  }
+  .alphabet .brace{color:var(--amber);}
+  .alphabet .item{color:var(--paper);}
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{padding:70px 0 50px; border-top:1px solid var(--rule);}
+  .contact-grid{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;}
+  footer h2{margin-bottom:14px;}
+  footer p{color:var(--paper-dim); max-width:44ch;}
+  .contact-links{display:flex; gap:20px; font-family:var(--mono); font-size:13px;}
+  .contact-links a{text-decoration:none; border-bottom:1px solid var(--rule); padding-bottom:2px; transition:border-color .2s, color .2s;}
+  .contact-links a:hover{color:var(--signal); border-color:var(--signal);}
+  .foot-note{margin-top:44px; font-family:var(--mono); font-size:11px; color:var(--paper-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">M<span>_</span>AHMER</div>
+    <ul class="navlinks">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="tape" aria-hidden="true">
+  <div class="tape-track" id="tapeTrack"></div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">state: q0 — reading input</div>
+    <h1>Muhammad Ahmer</h1>
+    <p class="lede">
+      Computer Science student in Karachi, building small machines that reason —
+      <strong>Turing machines, search algorithms, and RAG pipelines</strong> —
+      out of coursework that turned into real software.
+    </p>
+    <div class="hero-meta">
+      <div>Studying at <span>Iqra University</span></div>
+      <div>Focus <span>Automata Theory · AI · Numerical Computing</span></div>
+      <div>Based in <span>Karachi, Pakistan</span></div>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#projects">View projects</a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+  </div>
+</header>
+
+<hr class="rule">
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-label">δ(q0, input) → about</div>
+      <h2>What I've been building</h2>
+    </div>
+    <div class="about-grid reveal">
+      <div>
+        <p>
+          Most of my projects start as course assignments and end up as working software —
+          a Turing machine that visualizes its own tape while classifying live news,
+          a spelling corrector animated state-by-state in Swing, a chatbot that actually
+          retrieves before it answers.
+        </p>
+        <p>
+          I like the parts of computer science where theory has to survive contact with
+          a real interface: an automaton isn't just a diagram once someone has to watch it run.
+        </p>
+      </div>
+      <ul class="fact-list">
+        <li><span>Degree</span><span>BS Computer Science</span></li>
+        <li><span>University</span><span>Iqra University</span></li>
+        <li><span>Core courses</span><span>Automata · AI · Numerical Computing</span></li>
+        <li><span>Languages</span><span>Java · Python · MATLAB</span></li>
+        <li><span>Based in</span><span>Karachi, PK</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-label">δ(q1, input) → projects</div>
+      <h2>Selected work</h2>
+    </div>
+  </div>
+  <div class="project-grid reveal">
+    <div class="project-card">
+      <span class="state-tag">accept</span>
+      <h3>TM News System</h3>
+      <p>
+        A Java Swing desktop app that fetches live news, tokenizes it with regex,
+        and visualizes the process as an interactive Turing machine tape —
+        paired with LLaMA-based classification of each headline.
+      </p>
+      <div class="tag-row">
+        <span class="tag">Java Swing</span><span class="tag">Regex</span><span class="tag">LLaMA</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="state-tag">accept</span>
+      <h3>RAG-Based Chatbot</h3>
+      <p>
+        A retrieval-augmented chatbot for a Parallel &amp; Distributed Computing course,
+        combining the Groq API with ChromaDB and SentenceTransformers behind a Gradio interface.
+      </p>
+      <div class="tag-row">
+        <span class="tag">Groq API</span><span class="tag">ChromaDB</span><span class="tag">Gradio</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="state-tag">accept</span>
+      <h3>Numerical Analysis Toolkit</h3>
+      <p>
+        A MATLAB toolkit built for a Numerical Computing project — interpolation,
+        differentiation, integration, and optimization methods run against a
+        synthetic COVID-19 dataset, with a full technical writeup.
+      </p>
+      <div class="tag-row">
+        <span class="tag">MATLAB</span><span class="tag">Interpolation</span><span class="tag">Optimization</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="state-tag">accept</span>
+      <h3>Turing Machine Spelling Corrector</h3>
+      <p>
+        A multi-file Java system that corrects spelling through an explicit Turing
+        machine model, with an animated Swing GUI showing every state transition
+        as it happens.
+      </p>
+      <div class="tag-row">
+        <span class="tag">Java</span><span class="tag">Swing</span><span class="tag">Automata</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-label">δ(q2, input) → alphabet</div>
+      <h2>Toolset</h2>
+    </div>
+    <p class="alphabet reveal">
+      <span class="brace">Σ</span> = {
+      <span class="item">Java</span>,
+      <span class="item">Python</span>,
+      <span class="item">MATLAB</span>,
+      <span class="item">Automata Theory</span>,
+      <span class="item">A* / UCS / IDS Search</span>,
+      <span class="item">Genetic Algorithms</span>,
+      <span class="item">Swing GUI</span>,
+      <span class="item">RAG &amp; LLM Tooling</span>,
+      <span class="item">Software Design Docs</span>
+      }
+    </p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-grid reveal">
+      <div>
+        <div class="section-label">δ(q3, input) → halt</div>
+        <h2>Let's talk</h2>
+        <p>Open to internships, collaborations, or just a conversation about automata theory.</p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:your.email@example.com">Email</a>
+        <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/your-username" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>Muhammad Ahmer — Karachi, Pakistan</span>
+      <span>Machine halted. q_accept.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Build the scrolling tape strip with a repeating symbol sequence + a "read head" cell
+  (function(){
+    var symbols = ['0','1','1','0','B','1','0','B','1','1','0','1','B','0','0','1','B','1'];
+    var track = document.getElementById('tapeTrack');
+    var headIndex = 6;
+    function buildOnce(){
+      var frag = document.createDocumentFragment();
+      symbols.forEach(function(sym, i){
+        var cell = document.createElement('div');
+        cell.className = 'tape-cell' + (i === headIndex ? ' head' : '');
+        cell.textContent = i === headIndex ? '▲ ' + sym : sym;
+        frag.appendChild(cell);
+      });
+      return frag;
+    }
+    track.appendChild(buildOnce());
+    track.appendChild(buildOnce()); // duplicate for seamless loop
+  })();
+
+  // Scroll reveal
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.15});
+    els.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
